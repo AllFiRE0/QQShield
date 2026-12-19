@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>dev.qqshield</groupId>
+    <artifactId>QQShield</artifactId>
+    <version>1.0.0</version>
+    <packaging>jar</packaging>
+
+    <name>QQShield</name>
+    <description>Регулирование PVP по времени суток + голосование за пропуск ночи</description>
+    <url>https://github.com/AllF1RE</url>
+
+    <properties>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <!-- Java 21-байткод: грузится серверами на Java 21+ (MC 1.21.11 и выше
+             вплоть до последних 26.x). Сборка идёт на JDK 25. -->
+        <maven.compiler.release>21</maven.compiler.release>
+
+        <!-- API ядра Leaf/Paper 26.2 (форк Paper). https://github.com/Winds-Studio/Leaf -->
+        <leaf.version>26.2.local-SNAPSHOT</leaf.version>
+        <placeholderapi.version>2.11.6</placeholderapi.version>
+    </properties>
+
+    <repositories>
+        <repository>
+            <id>leafmc</id>
+            <url>https://maven.leafmc.one/snapshots/</url>
+        </repository>
+		<repository>
+			<id>enginehub</id>
+			<url>https://maven.enginehub.org/repo/</url>
+		</repository>
+        <repository>
+            <id>papermc</id>
+            <url>https://repo.papermc.io/repository/maven-public/</url>
+        </repository>
+        <repository>
+            <id>extendedclip</id>
+            <url>https://repo.extendedclip.com/releases/</url>
+        </repository>
+    </repositories>
+
+    <dependencies>
+        <!-- Leaf / Paper API -->
+        <dependency>
+            <groupId>cn.dreeam.leaf</groupId>
+            <artifactId>leaf-api</artifactId>
+            <version>${leaf.version}</version>
+            <scope>provided</scope>
+        </dependency>
+
+        <!-- PlaceholderAPI (мягкая зависимость) -->
+        <dependency>
+            <groupId>me.clip</groupId>
+            <artifactId>placeholderapi</artifactId>
+            <version>${placeholderapi.version}</version>
+            <scope>provided</scope>
+        </dependency>
+
+        <!-- MiniMessage (adventure) для градиентов и мини-тегов в любых
+             строках. Leaf 26.2 уже содержит Adventure в рантайме;
+             зависимость только для компиляции. -->
+        <dependency>
+            <groupId>net.kyori</groupId>
+            <artifactId>adventure-text-minimessage</artifactId>
+            <version>4.19.0</version>
+            <scope>provided</scope>
+        </dependency>
+		<!-- после зависимости MiniMessage, перед </dependencies> -->
+		<!-- WorldGuard 7 (мягкая зависимость: плагин работает и без него) -->
+		<dependency>
+			<groupId>com.sk89q.worldguard</groupId>
+			<artifactId>worldguard-bukkit</artifactId>
+			<version>7.0.9</version>
+			<scope>provided</scope>
+		</dependency>
+		<!-- WorldEdit нужен транзитивно для WG; тоже provided -->
+		<dependency>
+			<groupId>com.sk89q.worldedit</groupId>
+			<artifactId>worldedit-bukkit</artifactId>
+			<version>7.3.0</version>
+			<scope>provided</scope>
+		</dependency>
+    </dependencies>
+
+    <build>
+        <finalName>QQShield-${project.version}</finalName>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.14.1</version>
+                <configuration>
+                    <release>21</release>
+                    <encoding>UTF-8</encoding>
+                    <!-- Обход бага javac-in-process на JDK 25
+                         ("Fatal error compiling: Cannot load from object array
+                          because this.hashes is null") — CMOPL-404 -->
+                    <fork>true</fork>
+                    <forceLegacyJavacApi>true</forceLegacyJavacApi>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-resources-plugin</artifactId>
+                <version>3.3.1</version>
+                <configuration>
+                    <encoding>UTF-8</encoding>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

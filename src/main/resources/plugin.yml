@@ -1,0 +1,77 @@
+name: QQShield
+version: '1.0.0'
+main: dev.qqshield.QQShield
+# Минимальная поддерживаемая версия API — 1.21 (MC 1.21.11 и выше,
+# включая последние 26.x и новее).
+api-version: '1.21'
+description: Регулирование PVP по времени суток + голосование за пропуск ночи
+website: https://github.com/AllFiRE0
+author: AllF1RE
+
+softdepend:
+  - PlaceholderAPI
+  - Minepacks
+  - WorldGuard
+  - WorldEdit
+
+permissions:
+  qqshield.use:
+    description: Базовый доступ к командам
+    default: true
+  qqshield.vote:
+    description: Голосование за пропуск ночи
+    default: true
+  qqshield.autosleep:
+    description: Автоматически голосовать за пропуск ночи, когда начинается голосование (переключатель - /sleep auto [on|off])
+    default: false
+  qqshield.info:
+    description: Информация о текущей фазе PVP/PVE
+    default: true
+  qqshield.mode:
+    description: Принудительный режим PVP/PVE/auto в мире
+    default: op
+  qqshield.reload:
+    description: Перезагрузка конфигурации
+    default: op
+  qqshield.admin:
+    description: Полный доступ ко всем командам
+    default: op
+    children:
+      qqshield.mode: true
+      qqshield.reload: true
+      qqshield.protection.admin: true
+      qqshield.arena.admin: true
+      qqshield.timer.admin: true
+  qqshield.bypass.pvp:
+    description: Наносить урон игрокам в PVE-фазу и игнорировать pvp/pve ограничения; не получает сообщений о смене фаз
+    default: op
+  qqshield.bypass.sleep:
+    description: Можно ложиться спать и пропускать ночь в PVP-фазу
+    default: op
+  qqshield.bypass.vote:
+    description: Игнорирование голосованием (не учитывается в %, не может голосовать, не получает сообщений голосования)
+    default: false
+  qqshield.vote.ignore.bypass:
+    description: Участвовать в голосовании, даже если игрок в ignore-gamemodes, скрыт (vanish) — старое имя, работает как qqshield.vote.include
+    default: false
+  qqshield.vote.include:
+    description: Участвовать в голосовании, даже если игрок оператор (ignore-ops) или в ignore-gamemodes / скрыт (vanish)
+    default: false
+  qqshield.effects.bypass:
+    description: Не получать эффекты при наступлении дня
+    default: false
+  qqshield.protection.bypass:
+    description: ServerProtection — игрок освобождён от защиты новичков (точная проверка, ОП/wildcard не выдают его сами)
+    default: false
+  qqshield.protection.admin:
+    description: ServerProtection — команды /qqshield protection status|reset|finish
+    default: op
+  qqshield.bypass.arena:
+    description: Игнорировать ограничения PvP-арены (выход, команды)
+    default: op
+  qqshield.arena.admin:
+    description: Команды /qqshield arena ...
+    default: op
+  qqshield.timer.admin:
+    description: Команды /qqshield timer start|stop|resume|remove|list (таймеры)
+    default: op

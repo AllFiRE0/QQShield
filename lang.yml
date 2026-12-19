@@ -1,0 +1,337 @@
+# ============================================================================
+#  QQShield — язык/переводы. Формат: ключ: значение.
+#  Автор: AllF1RE0
+#
+#  ЗАПОЛНИТЕЛИ:
+#    {qqshield_prefix} — префикс плагина (строка prefix ниже).
+#    {votes} {needed} {percent} {remaining} {seconds} {state} {world} {time}
+#    {next-phase} {gamemode} {opponent} {vote-world} {player} {player_name}
+#    {winner} {kills} {current} {max} {min} {round} {total} {attempts} {ver}
+#
+#  КАНАЛ ВЫВОДА (в начале строки):
+#    обычный текст            — чат
+#    actionbar! текст         — экшнбар (5 секунд)
+#    actionbar:10! текст      — экшнбар на 10 секунд
+#    bossbar! текст           — временный боссбар (5 секунд)
+#    bossbar:10! текст        — временный боссбар на 10 секунд
+#    title! текст             — титул (тайминг по умолчанию)
+#    title:10:40:10! текст    — титул (вход:стойка:уход в тиках)
+#    У титула вторая строка (после \n) идёт в сабтайтл.
+#    \n можно писать прямо в YAML (плагин сам превратит его в перенос строки),
+#    в двойных кавычках "\n" тоже работает.
+#    Префикс плагина к actionbar/bossbar/title НЕ добавляется.
+#
+#  Пустая строка ("") = сообщение выключено.
+#  Не удаляйте config-version — нужен для авто-обновления файла.
+# ============================================================================
+config-version: 2
+
+# Префикс перед сообщениями плагина (в чате). Используется в {qqshield_prefix}.
+prefix: '<dark_gray>[<red>QQShield</red>]</dark_gray> '
+
+# ---------- названия фаз (используются в /info, боссбарах и %qqshield_phase_localized%) ----------
+phase-name:
+  # Название дневной фазы (PVE).
+  pve: <green>PVE</green>
+  # Название ночной фазы (PVP).
+  pvp: <red>PVP</red>
+
+# ---------- смена фазы ----------
+phase:
+  # Сообщение при наступлении дня (PVE).
+  to-pve: actionbar:5!<green>Наступает день, ваши вещи в безопасности.</green>
+  # Сообщение при наступлении ночи (PVP).
+  to-pvp: <red>Наступила ночь, прячьтесь от монстров и игроков!</red>
+
+# ---------- PVP ----------
+pvp:
+  # Сообщение, когда игроку запретили ударить другого игрока в PVE-фазе.
+  denied: actionbar:4!<gradient:#b38fa9:#f2ccff:#b38fa9>Днем запрещено сражаться,
+    дождитесь ночи.</gradient>
+
+# ---------- сон ----------
+sleep:
+  day-denied: actionbar:4!<gradient:#A18CD1:#FBC2EB>☀</gradient> <#FF9A9E>Днём спать
+    нельзя</#FF9A9E> <#5E6273>•</#5E6273> <#8B8FA8>день пропустить нельзя</#8B8FA8>
+  # Сообщение, когда игроку запретили лечь спать ночью.
+  bed-denied: actionbar:4!<gradient:#A18CD1:#FBC2EB>☽</gradient> <#FF9A9E>Ночью спать
+    нельзя</#FF9A9E> <#5E6273>•</#5E6273> <#8B8FA8>голосуй за утро:</#8B8FA8> <#FFCAD8>/sleep</#FFCAD8>
+
+# ---------- короткие единицы времени ----------
+time:
+  # Сокращение для дня.
+  short-day: д
+  # Сокращение для часа.
+  short-hour: ч
+  # Сокращение для минуты.
+  short-min: м
+  # Сокращение для секунды.
+  short-sec: с
+
+# ---------- голосование за пропуск ночи ----------
+vote:
+  # Начало голосования (ночь). {needed} — сколько голосов нужно.
+  start: actionbar:6!<gradient:#A18CD1:#FBC2EB>☽</gradient> <gradient:#A18CD1:#FBC2EB>Наступила
+    ночь</gradient> <#5E6273>•</#5E6273> <#8B8FA8>пропустить:</#8B8FA8> <#FFCAD8>/sleep</#FFCAD8>
+    <#8B8FA8>(нужно</#8B8FA8> <white>{needed}</white><#8B8FA8>)</#8B8FA8>
+  # Порог набран, начинается перемотка ночи.
+  reached: actionbar:4!<gradient:#A18CD1:#FBC2EB>☽</gradient> <gradient:#84FAB0:#8FD3F4>Голоса
+    набраны — ночь пропускается...</gradient> <#8B8FA8>(</#8B8FA8><white>{votes}</white><#8B8FA8>/</#8B8FA8><white>{needed}</white><#8B8FA8>)</#8B8FA8>
+  # Ночь успешно пропущена.
+  night-skipped: actionbar:4!<#FFE29A>☀</#FFE29A> <gradient:#FFE29A:#FFA99F>Доброе
+    утро!</gradient> <#8B8FA8>Ночь пропущена</#8B8FA8>
+  # Пропуск прерван: голосовавший получил урон.
+  skip-aborted: actionbar:5!<gradient:#A18CD1:#FBC2EB>☽</gradient> <#FF9A9E>Пропуск
+    прерван — кто-то получил урон</#FF9A9E> <#5E6273>•</#5E6273> <#FFCAD8>/sleep</#FFCAD8>
+  # Наступило утро, а порог не набран.
+  expired: actionbar:4!<#FFE29A>☀</#FFE29A> <#FF9A9E>Не успели — уже утро</#FF9A9E>
+    <#8B8FA8>(</#8B8FA8><white>{votes}</white><#8B8FA8>/</#8B8FA8><white>{needed}</white><#8B8FA8>)</#8B8FA8>
+  # Истекло время голосования (vote.duration-seconds).
+  timeout: actionbar:4!<gradient:#A18CD1:#FBC2EB>☽</gradient> <#FF9A9E>Время голосования
+    вышло</#FF9A9E> <#8B8FA8>(</#8B8FA8><white>{votes}</white><#8B8FA8>/</#8B8FA8><white>{needed}</white><#8B8FA8>)</#8B8FA8>
+  # Голосование остановлено администратором.
+  stopped: actionbar:4!<gradient:#A18CD1:#FBC2EB>☽</gradient> <#FFD59E>Голосование
+    остановлено администратором</#FFD59E>
+  # Онлайн-игроков меньше vote.min-players.
+  not-enough-players: actionbar:3!<gradient:#A18CD1:#FBC2EB>☽</gradient> <#FF9A9E>Мало
+    игроков онлайн для голосования</#FF9A9E>
+  # Пауза между голосованиями (vote.cooldown-seconds). {seconds} — осталось.
+  cooldown: actionbar:3!<gradient:#A18CD1:#FBC2EB>☽</gradient> <#FF9A9E>Попробуйте
+    проголосовать</#FF9A9E> <#8B8FA8>через</#8B8FA8> <white>{seconds}с</white>
+  
+  # Голосование выключено в конфиге.
+  disabled: actionbar:3!<gradient:#A18CD1:#FBC2EB>☽</gradient> <#FF9A9E>Голосование
+    выключено</#FF9A9E>
+  # Голосования сейчас нет (идёт день / не время голосования).
+  not-active: actionbar:3!<gradient:#A18CD1:#FBC2EB>☽</gradient> <#FF9A9E>Сейчас нет
+    голосования</#FF9A9E> <#8B8FA8>– оно начнётся ночью</#8B8FA8>
+  # Игрок не в том мире, где идёт голосование.
+  not-in-world: actionbar:3!<gradient:#A18CD1:#FBC2EB>☽</gradient> <#FF9A9E>Голосовать
+    можно только в основном мире</#FF9A9E>
+  # Игрок уже голосовал.
+  already: actionbar:3!<gradient:#A18CD1:#FBC2EB>☽</gradient> <#FFD59E>Твой голос
+    уже учтён</#FFD59E> <#5E6273>•</#5E6273> <#8B8FA8>снять:</#8B8FA8> <#FFCAD8>/sleep
+    off</#FFCAD8>
+  # Игрок исключён из голосования (общий текст без указания причины).
+  bypassed: actionbar:3!<gradient:#A18CD1:#FBC2EB>☽</gradient> <#8B8FA8>Ты не участвуешь
+    в голосовании</#8B8FA8>
+  
+  # Уведомления с причиной исключения (vote.excluded-notify).
+  excluded:
+    # Есть право обхода голосования (vote.bypass-permission).
+    bypass: actionbar:5!<gradient:#A18CD1:#FBC2EB>☽</gradient> <#8B8FA8>Ты не участвуешь
+      в голосовании</#8B8FA8> <#5E6273>•</#5E6273> <#8B8FA8>право обхода</#8B8FA8>
+    # Игрок — оператор (vote.ignore-ops).
+    op: actionbar:5!<gradient:#A18CD1:#FBC2EB>☽</gradient> <#8B8FA8>Ты не участвуешь
+      в голосовании</#8B8FA8> <#5E6273>•</#5E6273> <#8B8FA8>оператор</#8B8FA8>
+    # Игрок в режиме из vote.ignore-gamemodes. {gamemode} — название режима.
+    gamemode: actionbar:5!<gradient:#A18CD1:#FBC2EB>☽</gradient> <#8B8FA8>Ты не участвуешь
+      в голосовании</#8B8FA8> <#5E6273>•</#5E6273> <#8B8FA8>режим</#8B8FA8> <white>{gamemode}</white>
+    # Игрок скрыт (vanish).
+    vanish: actionbar:5!<gradient:#A18CD1:#FBC2EB>☽</gradient> <#8B8FA8>Ты не участвуешь
+      в голосовании</#8B8FA8> <#5E6273>•</#5E6273> <#8B8FA8>ты скрыт</#8B8FA8>
+    # Игрок в AFK.
+    afk: actionbar:5!<gradient:#A18CD1:#FBC2EB>☽</gradient> <#8B8FA8>Ты в AFK — голосование
+      идёт без тебя</#8B8FA8>
+    # Игрок не в управляемом мире. {vote-world} — мир, где идёт голосование.
+    world: actionbar:5!<gradient:#A18CD1:#FBC2EB>☽</gradient> <#8B8FA8>Голосование
+      идёт только в мире</#8B8FA8> <white>{vote-world}</white>
+    # Игрок получил урон и ждёт перезарядки. {seconds} — осталось.
+    damage: actionbar:5!<gradient:#A18CD1:#FBC2EB>☽</gradient> <#FF9A9E>Урон — голосовать
+      можно через</#FF9A9E> <white>{seconds}с</white>
+  # Голос засчитан. {votes} — голосов, {needed} — нужно.
+  voted: actionbar:3!<gradient:#A18CD1:#FBC2EB>☽</gradient> <gradient:#84FAB0:#8FD3F4>Голос
+    за утро принят!</gradient> <white>{votes}</white><#8B8FA8>/</#8B8FA8><white>{needed}</white>
+  # Голос засчитан автоматически (автопропуск ночи).
+  auto-voted: actionbar:3!<gradient:#A18CD1:#FBC2EB>☽</gradient> <gradient:#84FAB0:#8FD3F4>Вы автоматически проголосовали за пропуск ночи!</gradient>
+  # Игрок включил автопропуск ночи командой /sleep auto on.
+  auto-on: actionbar:3!<gradient:#A18CD1:#FBC2EB>☽</gradient> <#B8F2C9>Автопропуск ночи включён</#B8F2C9> <#5E6273>•</#5E6273> <#8B8FA8>отключить:</#8B8FA8> <#FFCAD8>/sleep auto off</#FFCAD8>
+  # Игрок выключил автопропуск ночи командой /sleep auto off.
+  auto-off: actionbar:3!<gradient:#A18CD1:#FBC2EB>☽</gradient> <#FFD59E>Автопропуск ночи выключен</#FFD59E> <#5E6273>•</#5E6273> <#8B8FA8>включить:</#8B8FA8> <#FFCAD8>/sleep auto on</#FFCAD8>
+  # Автопропуск ночи отключён на сервере (vote.auto-sleep.enabled: false).
+  auto-disabled: actionbar:3!<gradient:#A18CD1:#FBC2EB>☽</gradient> <#FF9A9E>Автопропуск ночи отключён на сервере</#FF9A9E>
+  # Голос снят игроком (/sleep off).
+  cancelled: actionbar:3!<gradient:#A18CD1:#FBC2EB>☽</gradient> <#FFD59E>Голос снят</#FFD59E>
+    <white>{votes}</white><#8B8FA8>/</#8B8FA8><white>{needed}</white> <#5E6273>•</#5E6273>
+    <#FFCAD8>/sleep</#FFCAD8>
+  # У игрока нет своего голоса.
+  not-voted: actionbar:3!<gradient:#A18CD1:#FBC2EB>☽</gradient> <#8B8FA8>Твоего голоса
+    пока нет</#8B8FA8> <#5E6273>•</#5E6273> <#FFCAD8>/sleep</#FFCAD8>
+  # Урон снял голос на перезарядку (режим DELAY). {seconds} — перезарядка.
+  damage-delay: actionbar:3!<gradient:#A18CD1:#FBC2EB>☽</gradient> <#FF9A9E>Урон!
+    Голос снят на</#FF9A9E> <white>{seconds}с</white>
+  # Урон снял голос навсегда (режим ALWAYS).
+  damage-remove: actionbar:3!<gradient:#A18CD1:#FBC2EB>☽</gradient> <#FF9A9E>Вы получили
+    урон во время пропуска ночи</#FF9A9E>
+  # Голосовать пока нельзя (перезарядка после урона). {seconds} — осталось.
+  damage-blocked: actionbar:3!<gradient:#A18CD1:#FBC2EB>☽</gradient> <#FF9A9E>Вы сможете
+    пропустить ночь через</#FF9A9E> <white>{seconds}с</white>
+  # Короткий текст перезарядки (без префикса actionbar, только для боссбара).
+  damage-cooldown: <#FF9A9E>Вы сможете пропустить ночь через</#FF9A9E> <white>{seconds}с</white>
+  # AFK-игроку нельзя голосовать.
+  afk-blocked: actionbar:3!<gradient:#A18CD1:#FBC2EB>☽</gradient> <#8B8FA8>Вы не можете
+    пропустить ночь пока отдыхаете</#8B8FA8>
+  # Голос восстановлен после перезарядки.
+  vote-restored: actionbar:3!<gradient:#A18CD1:#FBC2EB>☽</gradient> <gradient:#84FAB0:#8FD3F4>Голос
+    снова засчитан!</gradient>
+  
+  # Неизвестный аргумент команды голосования. {arg} — ввод, {alias} — команда.
+  unknown: '{qqshield_prefix}<red>Неизвестная команда голосования "{arg}".</red> <green>/{alias}
+    vote help</green>'
+  # Вывод /qqshield vote info. {state} {online} {votes} {needed} {percent}.
+  info: |
+    <dark_gray>■</dark_gray> <yellow>Голосование:</yellow>
+    <gray> ▸ состояние:</gray> <white>{state}</white>
+    <gray> ▸ онлайн (учитываются):</gray> <white>{online}</white>
+    <gray> ▸ голоса:</gray> <white>{votes}</white><dark_gray>/</dark_gray><white>{needed}</white> <dark_gray>({percent}%)</dark_gray>
+# Справка по команде голосования. {alias} — имя команды.
+  help: |
+    <gold>■</gold> <white>Голосование QQShield</white>
+    <green>/{alias}</green> <gray>- голосовать за пропуск ночи</gray>
+    <green>/{alias} off</green> <gray>- снять голос</gray>
+    <green>/{alias} auto [on|off]</green> <gray>- автопропуск ночи (право qqshield.autosleep)</gray>
+    <green>/{alias} info</green> <gray>- состояние голосования</gray>
+    <green>/{alias} start / stop</green> <gray>- админ: начать / остановить</gray>
+# ---------- общие сообщения команд ----------
+command:
+  # Не хватает прав.
+  no-permission: '{qqshield_prefix}<red>Недостаточно прав.</red>'
+  # Команда доступна только игрокам.
+  only-players: '{qqshield_prefix}<red>Команда доступна только игрокам.</red>'
+  # Неизвестная подкоманда. {sub} — ввод, {alias} — команда.
+  unknown: '{qqshield_prefix}<red>Неизвестная подкоманда "{sub}".</red> <green>/{alias}
+    help</green>'
+
+# ---------- общая справка ----------
+help:
+  # Шапка справки. Список команд и их аргументов добавляется плагином
+  # (раздел help в config.yml) — аргументы кликабельны.
+  text: |
+    <gold>■</gold> <white>QQShield</white> <dark_gray>v{ver}</dark_gray>
+    <gray>Команды и аргументы (клик по аргументу подставит его в чат):</gray>
+# ---------- информация о мире (/qqshield info) ----------
+info:
+  # Заголовок блока. {world} — мир.
+  header: <dark_gray>■</dark_gray> <gold>{world}</gold> <dark_gray>:</dark_gray>
+  # Текущая фаза. {phase} — название фазы.
+  phase: <gray> ▸ фаза:</gray> <white>{phase}</white>
+  # Текущий режим. {forced} — auto/pvp/pve.
+  forced: <gray> ▸ режим:</gray> <white>{forced}</white>
+  # До смены режима. {time} — время.
+  next-change: <gray> ▸ смена через:</gray> <white>{time}</white>
+  # Включено ли расписание времени. {state} — да/нет.
+  enabled: <gray> ▸ время:</gray> <white>{state}</white>
+  # Значение «да».
+  'true': <green>да</green>
+  # Значение «нет».
+  'false': <red>нет</red>
+  # Значение «не применимо».
+  na: <gray>—</gray>
+  # Подсказка по использованию. {command} — команда.
+  usage: '{qqshield_prefix}<red>Использование:</red> <green>/{command} info [мир]</green>'
+  # Мир не управляется плагином. {world} — мир.
+  not-managed: '{qqshield_prefix}<red>Мир {world} не управляется плагином.</red>'
+
+# ---------- названия режимов (/qqshield mode) ----------
+mode-name:
+  # Название режима PVP.
+  pvp: <red>PVP</red>
+  # Название режима PVE.
+  pve: <green>PVE</green>
+  # Название автоматического режима.
+  auto: <aqua>auto</aqua>
+
+# ---------- команда /qqshield mode ----------
+mode:
+  # Подсказка по использованию. {command} — команда.
+  usage: '{qqshield_prefix}<red>Использование:</red> <green>/qqshield mode <мир> <pvp|pve|auto></green>'
+  # Неизвестный режим. {mode} — ввод.
+  unknown: '{qqshield_prefix}<red>Неизвестный режим "{mode}".</red> Доступно: <green>pvp</green>,
+    <green>pve</green>, <green>auto</green>'
+  # Режим изменён. {world} — мир, {mode} — режим.
+  set: '{qqshield_prefix}<green>Режим мира {world} изменён на {mode}.</green>'
+
+# ---------- перезагрузка конфигов ----------
+reload:
+  # Сообщение после /qqshield reload.
+  done: '{qqshield_prefix}<green>Конфигурация и переводы перезагружены.</green>'
+
+# ---------- ServerProtection (защита новичков) ----------
+protection:
+  # Защита включилась. {time} — осталось играть.
+  started: actionbar:6!<red>Защита новичка:</red> <gray>до снятия ограничений</gray>
+    <white>{time}</white>
+  # Игрок пытается сделать запрещённое действие. {time} — осталось.
+  denied: actionbar:3!<red>Ограничено</red> <gray>—</gray> <gray>осталось играть</gray>
+    <white>{time}</white>
+  # Защита снята по времени.
+  finished: actionbar:6!<green>Ограничения сняты, приятной игры!</green>
+  # Защита снята выдачей права.
+  bypassed: actionbar:4!<green>Ограничения новичка сняты</green>
+  # Админские команды защиты.
+  admin:
+    # Подсказка по использованию.
+    usage: '{qqshield_prefix}<red>Использование:</red> <green>/qqshield protection
+      <status|reset|finish> <игрок></green>'
+    # Игрок не в сети. {player} — ник.
+    no-player: '{qqshield_prefix}<red>Игрок {player} не в сети.</red>'
+    # Статус защиты. {player} — ник, {info} — данные.
+    status: '{qqshield_prefix}<white>{player}</white><gray>:</gray> <white>{info}</white>'
+    # Таймер защиты сброшен. {player} — ник.
+    reset: '{qqshield_prefix}<green>Таймер защиты игрока {player} сброшен.</green>'
+    # Таймер защиты завершён. {player} — ник.
+    finished: '{qqshield_prefix}<green>Таймер защиты игрока {player} завершён.</green>'
+
+# ---------- Таймеры (/qqshield timer) ----------
+timer:
+  # Подсказка по использованию команды.
+  usage: '{qqshield_prefix}<red>Использование:</red> <green>/qqshield timer start
+    <название> <длительность> [all|ник]</green>'
+  # Таймер запущен. {name} {owner} {duration}
+  started: '{qqshield_prefix}<green>Таймер <white>{name}</white> запущен на <white>{duration}</white>
+    <gray>({owner})</gray>'
+  # Таймер остановлен. {name} {owner}
+  stopped: '{qqshield_prefix}<yellow>Таймер <white>{name}</white> остановлен <gray>({owner})</gray>'
+  # Таймер продолжен. {name} {owner}
+  resumed: '{qqshield_prefix}<green>Таймер <white>{name}</white> продолжен <gray>({owner})</gray>'
+  # Таймер удалён. {name} {owner}
+  removed: '{qqshield_prefix}<yellow>Таймер <white>{name}</white> удалён <gray>({owner})</gray>'
+  # Таймера нет. {name}
+  not-found: '{qqshield_prefix}<red>Таймер <white>{name}</white> не найден.</red>'
+  # Игрок не в сети. {player}
+  no-player: '{qqshield_prefix}<red>Игрок <white>{player}</white> не в сети.</red>'
+  # Неверная длительность. {value}
+  invalid-duration: '{qqshield_prefix}<red>Неверная длительность: <white>{value}</white>.
+    Примеры: 3600, 90s, 10m, 2h, 1d.</red>'
+  # Заголовок списка таймеров.
+  list-header: '{qqshield_prefix}<gray>Таймеры:</gray>'
+  # Строка списка. {name} {owner} {time} {state}
+  list-entry: <dark_gray> ▸</dark_gray> <white>{name}</white> <gray>({owner}):</gray>
+    <green>{time}</green> <gray>— {state}</gray>
+  # Таймеров нет.
+  list-empty: '{qqshield_prefix}<gray>Таймеров нет.</gray>'
+  # Состояние таймера: идёт.
+  state-running: идёт
+  # Состояние таймера: остановлен.
+  state-stopped: остановлен
+
+# ---------- Арена (в основном берётся из config.yml -> arena.messages) ----------
+arena:
+  # Вход в регион арены. %player_name% — ник.
+  entry: '&f%player_name% &7вошёл на арену'
+  # Выход из региона арены. %player_name% — ник.
+  exit: '&f%player_name% &7покинул арену'
+  # Начался бой (комбат-тег). %time% — сколько секунд запрещён выход.
+  combat-start: '&cБой начался! Выход запрещён %time%с'
+  # Бой окончен.
+  combat-end: '&aБой окончен'
+  # Выход заблокирован (идёт бой). %time% — осталось секунд.
+  combat-block-exit: '&cВыход запрещён ещё %time%с'
+  # Игрок сбежал с арены и погиб. %player_name% — ник.
+  combat-kill: '&c%player_name% сбежал с арены и погиб'
+  # Предупреждение о выходе во время боя. %attempts% — попыток осталось.
+  logout-warn: '&cНе выходи с арены! Осталось попыток: %attempts%'
+  # Наказание за выход во время боя. %player_name% — ник.
+  logout-punish: '&c%player_name% вышел из игры во время боя — вещи выпали'
+  # Текст тега PvP (используется в %qqshield_arena_tag%).
+  tag-display: '&#e33247PvP'
